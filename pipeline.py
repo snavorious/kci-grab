@@ -76,7 +76,7 @@ VERSION = "20261203.01"
 USER_AGENT = kcicore.UA
 OPERATOR = "Archive Team"
 TRACKER_ID = "kci"
-TRACKER_HOST = "legacy-api.arpa.li"
+TRACKER_HOST = "v1.api.tracker.archiveteam.org"
 MULTI_ITEM_SIZE = 30
 
 DELAY = float(os.environ.get("KCI_DELAY", "1.0"))
