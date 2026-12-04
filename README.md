@@ -57,7 +57,7 @@ External links found in an article's own keywords are also collected
 URLTeam project -- see `kcicore.extract_outlinks()`). ArchiveTeam's real,
 official `*-grab` projects feed these into the URLs project
 automatically, at archive time, via a live backfeed API
-(`POST https://v1.api.tracker.archiveteam.org/backfeed/legacy/<key>`, confirmed
+(`POST https://legacy-api.arpa.li/backfeed/legacy/<key>`, confirmed
 directly from `deviantart-grab`/`reddit-grab`/`subscene-grab`/
 `bufftoon-grab`/`youtube-grab`'s own source) -- this pipeline implements
 the identical mechanism (`warcutil.submit_backfeed()`, wired in via
@@ -154,7 +154,7 @@ identity, without authorization.
 ## Tests
 
 ```
-pip install warcio zstandard
+pip install zstandard
 python3 tests/test_core.py tests/test_pipeline.py
 ```
 
