@@ -102,7 +102,7 @@ BASE = "https://www.kci.go.kr"
 _INTERNAL_DOMAINS = ("kci.go.kr",)
 _OUTLINK_RE = re.compile(r'https?://[^\s<>"\')\]]+')
 UA = ("Mozilla/5.0 (compatible; kci-grab/1.0; "
-     "+https://github.com/kanuvutiq/kci-grab)")
+     "+https://github.com/snavorious/kci-grab)")
 
 ARTICLE_URL_FMT = (BASE + "/kciportal/ci/sereArticleSearch/ciSereArtiView.kci"
                    "?sereArticleSearchBean.artiId=%s")
