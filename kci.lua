@@ -75,8 +75,11 @@ local function extract_outlinks(text)
 end
 
 find_item = function(url)
-  if item_map[url] then
-    local mapped = item_map[url]
+  local mapped = item_map[url]
+  if not mapped and string.sub(url, 1, 12) == "item-name://" then
+    mapped = string.sub(url, 13)
+  end
+  if mapped then
     local t, v = string.match(mapped, "^([^:]+):(.+)$")
     if t and v then
       return { ["type"] = t, ["value"] = v, ["raw"] = mapped }
@@ -91,6 +94,9 @@ end
 
 set_item = function(url)
   if ids[url] then
+    return nil
+  end
+  if item_name and not item_map[url] and string.sub(url, 1, 12) ~= "item-name://" then
     return nil
   end
   local found = find_item(url)
@@ -185,7 +191,8 @@ wget.callbacks.write_to_warc = function(url, http_stat)
   logged_response = true
 
   if not item_name then
-    error("No item name found.")
+    abort_item()
+    return false
   end
   if abortgrab then
     return false
@@ -195,6 +202,10 @@ wget.callbacks.write_to_warc = function(url, http_stat)
     return false
   end
   if status_code == 404 then
+    retry_url = false
+    return false
+  end
+  if context["downloads"] and context["downloads"][url["url"]] and (status_code == 401 or status_code == 403) then
     retry_url = false
     return false
   end
@@ -214,11 +225,13 @@ wget.callbacks.write_to_warc = function(url, http_stat)
       return true
     end
   elseif context["downloads"] and context["downloads"][url["url"]] then
-    local body = read_file(http_stat["local_file"])
-    if string.find(body, "원문 직접 열람이 불가능합니다", 1, true) then
-      -- KCI refused direct viewing (publisher-restricted or missing Referer)
-      retry_url = false
-      return true
+    if http_stat["len"] >= 0 and http_stat["len"] < 65536 then
+      local body = read_file(http_stat["local_file"])
+      if string.find(body, "원문 직접 열람이 불가능합니다", 1, true) then
+        -- KCI refused direct viewing (publisher-restricted or missing Referer)
+        retry_url = false
+        return true
+      end
     end
   end
 
@@ -229,6 +242,13 @@ end
 
 wget.callbacks.httploop_result = function(url, err, http_stat)
   status_code = http_stat["statcode"]
+  if killgrab then
+    return wget.actions.ABORT
+  end
+  if string.sub(url["url"], 1, 12) == "item-name://" then
+    set_item(url["url"])
+    return wget.actions.EXIT
+  end
   set_item(url["url"])
 
   if not logged_response then
@@ -239,9 +259,6 @@ wget.callbacks.httploop_result = function(url, err, http_stat)
   end
   logged_response = false
 
-  if killgrab then
-    return wget.actions.ABORT
-  end
   if abortgrab then
     abort_item()
     return wget.actions.EXIT
